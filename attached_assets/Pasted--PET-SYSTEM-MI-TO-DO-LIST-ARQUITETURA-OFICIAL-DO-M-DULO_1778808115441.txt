@@ -1,0 +1,834 @@
+
+
+# PET SYSTEM — MI TO DO LIST
+
+# ARQUITETURA OFICIAL DO MÓDULO
+
+Você está criando um sistema de mascote virtual estilo Tamagotchi para o projeto “Mi To Do List”.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# CONTEXTO DO PROJETO
+
+━━━━━━━━━━━━━━━━━━━━
+
+O projeto principal é um aplicativo React com:
+
+* Zustand
+* Vite
+* Tailwind
+* Supabase
+* identidade visual Kawaii Pride
+* tema secundário Clean/Minimalista
+
+O mascote será uma feature opcional e premium.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# IMPORTANTE
+
+━━━━━━━━━━━━━━━━━━━━
+
+Este sistema NÃO é um app separado.
+
+Ele deve ser desenvolvido como um módulo React totalmente isolado e embeddable, pensado para ser copiado futuramente para outro projeto.
+
+O objetivo é:
+
+* criar um sistema visual premium;
+* modular;
+* leve;
+* desacoplado;
+* seguro para GitHub Pages;
+* seguro para Supabase Free;
+* com lazy loading;
+* sem afetar performance do app principal.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# STACK OBRIGATÓRIA
+
+━━━━━━━━━━━━━━━━━━━━
+
+* React
+* TypeScript
+* Zustand
+* Vite
+* Tailwind CSS
+* Framer Motion
+
+━━━━━━━━━━━━━━━━━━━━
+
+# NÃO USAR
+
+━━━━━━━━━━━━━━━━━━━━
+
+* Redux
+* PixiJS
+* Phaser
+* Canvas pesado
+* Three.js
+* bibliotecas grandes de partículas
+* WebGL
+* animações GIF pesadas
+* engines de jogo
+* bibliotecas complexas de física
+
+━━━━━━━━━━━━━━━━━━━━
+
+# OBJETIVO DO SISTEMA
+
+━━━━━━━━━━━━━━━━━━━━
+
+Criar um mascote virtual que:
+
+* reage à conclusão de tarefas;
+* reage ao reinício de turno;
+* possui humor;
+* possui energia;
+* possui felicidade;
+* possui level;
+* dorme;
+* comemora;
+* fica triste se ignorado;
+* possui microinterações suaves.
+
+O sistema deve funcionar inicialmente SEM backend real.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# ARQUITETURA OBRIGATÓRIA
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema deve ser TOTALMENTE ISOLADO.
+
+NÃO acessar diretamente:
+
+* stores reais;
+* Supabase real;
+* APIs reais;
+* contexto externo;
+* providers externos.
+
+Ele deve funcionar sozinho.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# ESTRUTURA DE PASTAS
+
+━━━━━━━━━━━━━━━━━━━━
+
+Criar:
+
+src/
+└── pet-system/
+├── components/
+├── store/
+├── hooks/
+├── adapters/
+├── animations/
+├── assets/
+├── themes/
+├── persistence/
+├── engine/
+├── demo/
+├── types/
+├── utils/
+└── index.ts
+
+━━━━━━━━━━━━━━━━━━━━
+
+# PRINCIPAL REGRA DE ARQUITETURA
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema deve funcionar como um “plugin”.
+
+Ele NÃO pode depender diretamente de:
+
+* taskStore;
+* turnoStore;
+* uiStore;
+* Supabase.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# SISTEMA DE ADAPTADORES (OBRIGATÓRIO)
+
+━━━━━━━━━━━━━━━━━━━━
+
+Criar:
+
+adapters/petAdapter.ts
+
+Esse adaptador será a ponte entre o app principal e o pet futuramente.
+
+NÃO conectar diretamente em stores reais.
+
+O pet deve reagir APENAS através de funções do adaptador.
+
+Exemplo:
+
+onTaskCompleted()
+onTurnRestart()
+onThemeChanged()
+onWorkspaceIdle()
+
+━━━━━━━━━━━━━━━━━━━━
+
+# FLUXO DE DADOS OBRIGATÓRIO
+
+━━━━━━━━━━━━━━━━━━━━
+
+Fluxo obrigatório:
+
+App Principal/Demo
+↓
+petAdapter.ts
+↓
+usePetStore.getState().actions
+
+O adaptador é a ÚNICA porta de entrada para modificar a store.
+
+Nenhum componente externo deve alterar a store diretamente.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# SINGLE SOURCE OF TRUTH
+
+━━━━━━━━━━━━━━━━━━━━
+
+Toda informação persistente do Pet deve existir APENAS na petStore do Zustand.
+
+PROIBIDO duplicar estado entre:
+
+* useState
+* refs
+* componentes
+* caches locais
+
+Componentes devem apenas ler a store.
+
+A petStore é a única fonte de verdade do sistema.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# ESTADO GLOBAL
+
+━━━━━━━━━━━━━━━━━━━━
+
+Usar Zustand.
+
+Criar:
+store/petStore.ts
+
+O estado deve conter:
+
+* enabled
+* mood
+* happiness
+* energy
+* sleep
+* level
+* xp
+* idle
+* lastInteraction
+* themeMode
+* minimized
+
+━━━━━━━━━━━━━━━━━━━━
+
+# TEMAS OBRIGATÓRIOS
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema deve suportar:
+
+# KAWAII MODE
+
+* expressivo;
+* colorido;
+* glow;
+* sparkles;
+* animações;
+* falas.
+
+# CLEAN MODE
+
+* minimalista;
+* discreto;
+* sem partículas;
+* sem exageros;
+* visual profissional.
+
+O mascote deve adaptar automaticamente a aparência dependendo do tema.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# PERFORMANCE E ENGINE DE TEMPO
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema será usado futuramente em:
+
+* GitHub Pages;
+* Supabase Free.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# PROIBIDO
+
+━━━━━━━━━━━━━━━━━━━━
+
+* loops pesados;
+* renderizações constantes;
+* timers agressivos espalhados;
+* animações de layout;
+* intervalos curtos;
+* múltiplos game loops;
+* renderização contínua estilo game engine.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# USAR
+
+━━━━━━━━━━━━━━━━━━━━
+
+* transform;
+* opacity;
+* CSS animations;
+* Framer Motion leve;
+* animações GPU-friendly.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# SISTEMA DE TEMPO (TICK SYSTEM)
+
+━━━━━━━━━━━━━━━━━━━━
+
+O pet precisa de um sistema de Tick para calcular:
+
+* humor;
+* sono;
+* energia;
+* idle.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# REGRA ABSOLUTA
+
+━━━━━━━━━━━━━━━━━━━━
+
+Deve existir apenas UM ÚNICO timer global no sistema inteiro.
+
+Esse timer deve ficar preferencialmente em:
+engine/
+
+Esse timer atualiza a store do Zustand.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# TICK RATE
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema NÃO precisa de atualização em tempo real estilo game engine.
+
+O Tick principal deve rodar em baixa frequência.
+
+Sugestão:
+
+* 1 atualização a cada 5s
+  OU
+* 1 atualização a cada 10s
+
+Mudanças visuais imediatas devem ocorrer apenas por eventos:
+
+* concluir tarefa;
+* level up;
+* interação do usuário.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# CLEANUP OBRIGATÓRIO
+
+━━━━━━━━━━━━━━━━━━━━
+
+Todos os timers e listeners DEVEM ser destruídos no unmount.
+
+Não pode existir:
+
+* timer órfão;
+* listener órfão;
+* processamento em background.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# MODO DORMÊNCIA
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema deve possuir capacidade de pausa total.
+
+Quando:
+
+* minimizado;
+* oculto;
+* desmontado;
+* lazy unloaded;
+
+Todos os timers e listeners devem parar completamente.
+
+Não deve existir processamento desnecessário em background.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# ANIMAÇÕES
+
+━━━━━━━━━━━━━━━━━━━━
+
+Usar apenas:
+
+* transform
+* scale
+* translate
+* rotate leve
+* opacity
+
+━━━━━━━━━━━━━━━━━━━━
+
+# NÃO ANIMAR
+
+━━━━━━━━━━━━━━━━━━━━
+
+* width
+* height
+* left
+* top
+
+━━━━━━━━━━━━━━━━━━━━
+
+# GERENCIAMENTO DE MEMÓRIA
+
+━━━━━━━━━━━━━━━━━━━━
+
+Qualquer elemento visual temporário deve ser desmontado corretamente após animação.
+
+Exemplos:
+
+* sparkles;
+* partículas;
+* +XP;
+* bubbles;
+* feedbacks.
+
+Usar:
+AnimatePresence
+
+Evitar:
+
+* memory leaks;
+* DOM acumulando elementos mortos.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# VISUAL DO PET
+
+━━━━━━━━━━━━━━━━━━━━
+
+O mascote deve:
+
+* ser fofo;
+* arredondado;
+* visual premium;
+* estilo kawaii;
+* expressivo;
+* simples de renderizar.
+
+Preferência:
+
+* SVG;
+* shapes simples;
+* sem spritesheet pesada.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# REAÇÕES
+
+━━━━━━━━━━━━━━━━━━━━
+
+# TASK COMPLETED
+
+* felicidade aumenta;
+* comemora;
+* ganha XP.
+
+# TURN RESTART
+
+* acorda;
+* animação feliz;
+* energia restaurada.
+
+# LONG IDLE
+
+* dorme;
+* boceja;
+* expressão triste.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# SISTEMA DE LEVEL
+
+━━━━━━━━━━━━━━━━━━━━
+
+Criar sistema simples:
+
+* XP ganha ao concluir tarefas;
+* level sobe automaticamente.
+
+Ao subir level:
+
+* pequena celebração;
+* brilho;
+* feedback visual.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# PERSISTÊNCIA E DEBOUNCE
+
+━━━━━━━━━━━━━━━━━━━━
+
+IMPORTANTE:
+NÃO usar Supabase agora.
+
+Usar APENAS:
+
+* Zustand
+* localStorage
+
+Criar:
+persistence/petPersistence.ts
+
+━━━━━━━━━━━━━━━━━━━━
+
+# REGRAS DE PERSISTÊNCIA
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema deve:
+
+* restaurar estado ao recarregar;
+* salvar no localStorage.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# REGRA DE DEBOUNCE
+
+━━━━━━━━━━━━━━━━━━━━
+
+O salvamento no localStorage NÃO pode ocorrer a cada mínima mudança de estado.
+
+OBRIGATÓRIO:
+Usar debounce.
+
+Exemplo:
+
+* salvar apenas após 1s ou 2s sem novas alterações.
+
+OU:
+
+* salvar apenas em eventos importantes:
+
+  * mudança de level;
+  * conclusão de animação;
+  * reinício de turno;
+  * fechamento da sessão.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# FUTURA INTEGRAÇÃO COM SUPABASE
+
+━━━━━━━━━━━━━━━━━━━━
+
+Preparar arquitetura para sync futuro.
+
+Mas NÃO implementar Supabase agora.
+
+Apenas deixar preparado:
+
+saveRemote()
+syncRemote()
+
+Como placeholders vazios.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# SISTEMA DE LAZY LOAD
+
+━━━━━━━━━━━━━━━━━━━━
+
+IMPORTANTE:
+O sistema será lazy loaded futuramente.
+
+Então:
+
+* evitar side effects globais;
+* evitar timers iniciando automaticamente;
+* evitar listeners fora do mount.
+
+Tudo deve iniciar APENAS quando o componente principal for montado.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# ARQUITETURA DE COMPONENTES
+
+━━━━━━━━━━━━━━━━━━━━
+
+PROIBIDO criar componentes gigantes.
+
+Nenhum componente deve concentrar:
+
+* lógica de engine;
+* persistência;
+* timers;
+* regras de negócio;
+* animações complexas.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# RESPONSABILIDADES
+
+━━━━━━━━━━━━━━━━━━━━
+
+PetWidget.tsx:
+
+* apenas orquestrador visual.
+
+Lógica deve ficar separada em:
+
+* hooks/
+* engine/
+* store/
+* adapters/
+* persistence/
+
+━━━━━━━━━━━━━━━━━━━━
+
+# REGRAS DE IMPORTAÇÃO
+
+━━━━━━━━━━━━━━━━━━━━
+
+PROIBIDO criar imports circulares.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# DIREÇÃO CORRETA
+
+━━━━━━━━━━━━━━━━━━━━
+
+UI
+↓
+hooks
+↓
+adapters
+↓
+store
+↓
+engine
+↓
+persistence
+
+Nunca o contrário.
+
+Todos os arquivos devem possuir responsabilidade única.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# OTIMIZAÇÃO DE RENDER
+
+━━━━━━━━━━━━━━━━━━━━
+
+Evitar re-renderizações desnecessárias.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# OBRIGATÓRIO
+
+━━━━━━━━━━━━━━━━━━━━
+
+* selectors do Zustand;
+* memoização quando necessário;
+* componentes pequenos;
+* subscribe granular.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# EVITAR
+
+━━━━━━━━━━━━━━━━━━━━
+
+Evitar:
+
+const state = usePetStore()
+
+Preferir:
+
+const mood = usePetStore(state => state.mood)
+
+━━━━━━━━━━━━━━━━━━━━
+
+# COMPONENTES PRINCIPAIS
+
+━━━━━━━━━━━━━━━━━━━━
+
+Criar:
+
+* PetWidget.tsx
+* PetBubble.tsx
+* PetMood.tsx
+* PetActions.tsx
+* PetSleepOverlay.tsx
+* PetLevelBadge.tsx
+
+━━━━━━━━━━━━━━━━━━━━
+
+# DEMO INTERNA
+
+━━━━━━━━━━━━━━━━━━━━
+
+Criar uma tela demo local para testes.
+
+Essa tela deve possuir botões fake:
+
+* Complete Task
+* Restart Turn
+* Toggle Theme
+* Idle 1 Hour
+* Feed Pet
+* Sleep
+
+Esses botões devem chamar o adaptador.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# INTEGRAÇÃO FUTURA ESPERADA
+
+━━━━━━━━━━━━━━━━━━━━
+
+O sistema será integrado futuramente com:
+
+* taskStore (Zustand)
+* turnoStore
+* uiStore
+* sistema de temas
+* Supabase
+
+Mas atualmente ele deve funcionar apenas com:
+
+* mocks;
+* demo interna;
+* adaptadores fake.
+
+Não assumir existência de APIs externas reais.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# SIMPLICIDADE OBRIGATÓRIA
+
+━━━━━━━━━━━━━━━━━━━━
+
+Este NÃO é um game engine.
+
+O sistema deve priorizar:
+
+* simplicidade;
+* legibilidade;
+* manutenção;
+* baixo acoplamento.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# EVITAR OVERENGINEERING
+
+━━━━━━━━━━━━━━━━━━━━
+
+Evitar:
+
+* patterns complexos;
+* factories desnecessárias;
+* dependency injection;
+* state machines gigantes;
+* arquitetura enterprise;
+* ECS;
+* abstrações excessivas.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# IMPORTANTE SOBRE O CÓDIGO
+
+━━━━━━━━━━━━━━━━━━━━
+
+O código precisa ser:
+
+* extremamente modular;
+* fácil de copiar;
+* fácil de integrar;
+* sem dependência externa escondida;
+* sem arquivos gigantes;
+* sem lógica misturada.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# NÃO FAZER
+
+━━━━━━━━━━━━━━━━━━━━
+
+NÃO:
+
+* refatorar app inteiro;
+* criar backend;
+* usar Supabase;
+* criar multiplayer;
+* criar inventário complexo;
+* criar sistema econômico;
+* criar canvas pesado;
+* criar física;
+* criar game engine.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# RESULTADO FINAL ESPERADO
+
+━━━━━━━━━━━━━━━━━━━━
+
+Entregar um módulo React isolado que:
+
+* funciona sozinho;
+* possui mascote funcional;
+* possui moods;
+* possui level;
+* possui animações;
+* possui persistência local com debounce;
+* possui temas;
+* possui demo funcional;
+* está pronto para integração futura no Mi To Do List.
+
+━━━━━━━━━━━━━━━━━━━━
+
+# REQUISITOS FINAIS
+
+━━━━━━━━━━━━━━━━━━━━
+
+O projeto precisa:
+
+* buildar sem erros;
+* ter TypeScript limpo;
+* não possuir imports quebrados;
+* não possuir warnings graves;
+* funcionar perfeitamente no Vite;
+* ser leve;
+* organizado;
+* fácil de portar.
+
+Gerar código de produção organizado.

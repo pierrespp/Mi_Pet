@@ -1,45 +1,69 @@
-# [Project name]
+# Mi Pet System
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A standalone, embeddable virtual Tamagotchi-style pet mascot module for the Mi To Do List app. The pet reacts to task completions, turn restarts, idling, and feeding — with two visual modes (Kawaii and Clean).
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/pet-system run dev` — run the pet system demo (port assigned by workflow)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Frontend: React + Vite
+- State: Zustand (subscribeWithSelector)
+- Animations: Framer Motion
+- Styling: Tailwind CSS
+- Persistence: localStorage with 2s debounce
+- No backend — fully client-side
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/pet-system/src/pet-system/` — the isolated pet module (copy-ready)
+  - `types/petTypes.ts` — all types and constants
+  - `store/petStore.ts` — Zustand store (single source of truth)
+  - `engine/petEngine.ts` — single global tick timer (10s interval)
+  - `adapters/petAdapter.ts` — ONLY external entry point for triggering pet reactions
+  - `persistence/petPersistence.ts` — localStorage save/load with debounce + Supabase placeholders
+  - `hooks/` — usePetEngine (lifecycle) + usePetState (granular selectors)
+  - `themes/petThemes.ts` — Kawaii and Clean theme tokens
+  - `animations/petAnimations.ts` — Framer Motion variant definitions
+  - `components/` — PetWidget, PetAvatar, PetBubble, PetMood, PetLevelBadge, PetSleepOverlay, PetActions, PetSparkle
+  - `demo/PetDemo.tsx` — full interactive demo with all adapter calls shown
+  - `index.ts` — public module export
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Adapter pattern**: `petAdapter.ts` is the ONLY door into the store from outside. No component touches the store directly for external events.
+- **Single tick timer**: One `setInterval` at 10s lives in `engine/petEngine.ts`. No other timers anywhere. Starts on mount, stops on unmount/minimize.
+- **Zustand selectors**: All components use granular selectors (`usePetStore(s => s.mood)`) to avoid unnecessary re-renders.
+- **Debounced persistence**: localStorage writes are debounced 2s. `saveRemote()` / `syncRemote()` are stubs for future Supabase sync.
+- **Lazy-safe**: No side effects at module load time. Engine only starts when `PetWidget` mounts.
 
-## Product
+## Integration (future Mi To Do List)
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+```ts
+import { petAdapter } from "./pet-system";
+
+// When a task is completed:
+petAdapter.onTaskCompleted();
+
+// When a turn restarts:
+petAdapter.onTurnRestart();
+
+// When theme changes:
+petAdapter.onThemeChanged("kawaii" | "clean");
+```
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Module must remain fully isolated — no direct store access from outside
+- No backend, no Supabase (yet) — localStorage only
+- Kawaii Pride visual identity with Clean/Minimal alternate theme
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- The tick engine only runs when PetWidget is mounted and not minimized
+- All timers are cleaned up on unmount — no orphan intervals
+- Do not import from store directly in external code — always go through `petAdapter`
