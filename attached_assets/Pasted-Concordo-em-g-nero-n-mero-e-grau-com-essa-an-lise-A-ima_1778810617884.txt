@@ -1,0 +1,106 @@
+Concordo em gênero, número e grau com essa análise! A imagem que você mandou ilustra perfeitamente o que chamamos de "Developer UI" (Interface de Desenvolvedor). A IA construiu a mecânica perfeitamente (o que é ótimo, pois é a parte mais difícil de não quebrar), mas aplicou o design mais genérico e quadrado possível.
+
+O ChatGPT acertou no diagnóstico: o pet parece um painel de administração de servidor, não um companheiro emocional.
+
+Para corrigir isso sem que a IA destrua a base de código perfeita que ela acabou de criar, precisamos dar instruções visuais e técnicas de como aplicar essa mudança. Se apenas dissermos "deixe flutuando", ela pode quebrar o CSS global.
+
+Aqui está o prompt completo e revisado. Ele pega a visão artística do ChatGPT e traduz para diretrizes de código seguras para o Vite/Tailwind/Framer Motion.
+
+Copie e cole isso no Replit:
+
+REFACTOR UI/UX VISUAL — PET SYSTEM
+OBJETIVO DA ATUALIZAÇÃO
+A arquitetura, os adaptadores, o Zustand e o sistema de arquivos estão PERFEITOS. Não mude a lógica, não mude a engine e não mude o fluxo de dados.
+
+O objetivo agora é um REFACTOR EXCLUSIVAMENTE VISUAL E DE UX.
+
+O sistema atual parece um "Dashboard Administrativo" ou "UI de Jogo de RPG" (com caixas, bordas rígidas e barras de progresso gigantes). Precisamos transformar isso em um "Mascote Orgânico, Emocional e Flutuante" (Desktop Companion).
+
+━━━━━━━━━━━━━━━━━━━━
+
+O QUE DEVE SER REMOVIDO IMEDIATAMENTE
+━━━━━━━━━━━━━━━━━━━━
+
+EXCLUIR o visual de "Card" do mascote. O mascote não deve ficar preso dentro de uma caixa branca/sólida com padding.
+
+EXCLUIR as barras de progresso gigantes (Happiness, Energy, XP). Isso deixa o visual muito gamificado e polui a tela.
+
+REMOVER os textos hardcoded tipo "XP: 0%" da UI principal.
+
+REMOVER a sensação de "dashboard estático".
+
+━━━━━━━━━━━━━━━━━━━━
+
+A NOVA DIREÇÃO VISUAL (COMPANHEIRO ORGÂNICO)
+━━━━━━━━━━━━━━━━━━━━
+O mascote deve ser um "Floating Widget". Ele deve existir de forma orgânica sobre a interface, como um companheiro virtual, e não como uma seção da página.
+
+COMPORTAMENTO DO MASCOTE (IDLE ANIMATIONS)
+Usar CSS/Framer Motion para criar vida:
+
+Breathing (Respirando): Uma escala muito sutil e contínua (ex: scale 1 para 0.98 a cada 3 segundos).
+
+Floating (Flutuando): Um movimento vertical contínuo e suave (ex: translateY(0px) para translateY(-4px)).
+
+O mascote deve parecer vivo mesmo quando não há interação.
+
+SUBSTITUIÇÃO DAS BARRAS DE STATUS
+Em vez de barras de progresso gigantes, use:
+
+Indicadores Minimalistas: Bolinhas de status, pequenos ícones (✨, 💤, ⚡) ao redor do mascote, ou uma aura/glow que muda de cor dependendo da energia/felicidade.
+
+Tooltips/Bubbles: O humor deve ser demonstrado por um pequeno "Speech Bubble" ou balão de pensamento que aparece ocasionalmente, e não por texto fixo na tela.
+
+ESTILO DO MASCOTE
+
+Substituir o placeholder genérico por algo mais abstrato, macio (soft) e expressivo.
+
+Pense em um "blob" fofo, um fantasma kawaii, ou uma gotícula de luz.
+
+Deve ser puramente SVG dinâmico ou CSS. As expressões faciais (olhos e boca) devem mudar dependendo do estado (mood).
+
+━━━━━━━━━━━━━━━━━━━━
+
+REGRAS DOS TEMAS
+━━━━━━━━━━━━━━━━━━━━
+
+KAWAII MODE
+Mascote com cores pastel (rosa, ciano, lilás).
+
+Glow suave ao redor.
+
+Micro-partículas ou estrelinhas (sparkles) flutuando ao redor em momentos de alta felicidade.
+
+Expressivo e amigável.
+
+CLEAN MODE (MUITO IMPORTANTE)
+O mascote deve se tornar quase invisível.
+
+Minimalista, usando apenas "Line Art" (linhas finas), tons monocromáticos (cinza claro/branco) ou glassmorphism sutil.
+
+SEM bordas, SEM glow exagerado, SEM cores vibrantes.
+
+Deve parecer um widget premium da Apple.
+
+━━━━━━━━━━━━━━━━━━━━
+
+DIVISÃO DA UI (SEPARAÇÃO DA DEMO)
+━━━━━━━━━━━━━━━━━━━━
+Para evitar confusão visual:
+
+O <PetWidget /> (o mascote em si) deve ficar visualmente isolado, com fundo transparente, simulando como ele ficará no app principal (flutuando no canto inferior ou superior).
+
+Os "Demo Controls" (botões de Complete Task, Sleep, Toggle Theme) devem ficar claramente separados, num painel lateral ou inferior com visual de "Ferramentas de Desenvolvedor". Não misture os botões de teste com a UI do mascote.
+
+━━━━━━━━━━━━━━━━━━━━
+
+EXECUÇÃO TÉCNICA (RESTRIÇÕES)
+━━━━━━━━━━━━━━━━━━━━
+
+MANTENHA o uso de Zustand e do petAdapter.ts.
+
+NÃO adicione novas bibliotecas de animação. Use apenas Tailwind classes (como animate-pulse, animate-bounce customizados) ou o Framer Motion que já está no projeto.
+
+Certifique-se de que o mascote tenha pointer-events-none nas áreas transparentes para não bloquear cliques na interface do app principal no futuro.
+
+Refatore os componentes visuais (PetWidget, PetBubble, PetMood) para refletir essa nova UX afetiva e orgânica.

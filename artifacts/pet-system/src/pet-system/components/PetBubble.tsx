@@ -1,7 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { PetMood } from "../types/petTypes";
-import { fadeInUp } from "../animations/petAnimations";
 
 interface PetBubbleProps {
   mood: PetMood;
@@ -10,50 +9,72 @@ interface PetBubbleProps {
 }
 
 const MESSAGES: Record<PetMood, string[]> = {
-  happy: ["Yay! Let's get things done! ✨", "I'm feeling great~", "You're doing amazing!"],
-  excited: ["WOW!! Level up energy!! 🎉", "So pumped right now!!", "Let's crush those tasks!"],
-  neutral: ["Hmm, what's next?", "Ready when you are.", "Just hanging out~"],
-  sad: ["I miss you... 🥺", "Please don't forget me...", "I'm feeling a little lonely"],
-  tired: ["*yawn* ...so sleepy", "Need a little rest...", "Running low on energy~"],
-  sleeping: ["Zzz... 💤", "~dreaming~", "...zzz..."],
+  happy: ["Let's go! ✨", "You're amazing~", "Keep it up!"],
+  excited: ["WOW!! 🎉", "Let's crush it!!", "So pumped!!"],
+  neutral: ["Hmm~", "Ready!", "What's next?"],
+  sad: ["I miss you... 🥺", "Please interact~", "Feeling lonely"],
+  tired: ["*yawn* 😴", "Need rest~", "Low energy..."],
+  sleeping: ["Zzz 💤", "~dreaming~", "...zzz..."],
 };
 
-function getMessage(mood: PetMood): string {
+function getMsg(mood: PetMood): string {
   const list = MESSAGES[mood];
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export const PetBubble: React.FC<PetBubbleProps> = ({ mood, isKawaii, level }) => {
-  const [msg] = React.useState(() => getMessage(mood));
-  const [currentMsg, setCurrentMsg] = React.useState(msg);
+export const PetBubble: React.FC<PetBubbleProps> = ({ mood, isKawaii }) => {
+  const [visible, setVisible] = React.useState(true);
+  const [msg, setMsg] = React.useState(() => getMsg(mood));
   const [key, setKey] = React.useState(0);
 
   React.useEffect(() => {
-    setCurrentMsg(getMessage(mood));
+    setMsg(getMsg(mood));
+    setVisible(true);
     setKey((k) => k + 1);
+
+    const hideTimer = setTimeout(() => setVisible(false), 4000);
+    return () => clearTimeout(hideTimer);
   }, [mood]);
 
   if (!isKawaii) {
     return (
-      <div className="text-xs text-slate-500 text-center px-2 h-6 flex items-center justify-center">
-        <span>{currentMsg}</span>
-      </div>
+      <AnimatePresence>
+        {visible && (
+          <motion.div
+            key={key}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.3 }}
+            className="text-xs text-slate-400/70 text-center pointer-events-none"
+          >
+            {msg}
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
   }
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={key}
-        {...fadeInUp}
-        className="relative bg-white/90 rounded-2xl px-4 py-2 shadow-sm border border-pink-100 text-center max-w-[200px]"
-      >
-        <p className="text-xs text-purple-700 font-medium leading-snug">{currentMsg}</p>
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-white/90" />
-        {level >= 5 && (
-          <span className="absolute -top-2 -right-2 text-xs">⭐</span>
-        )}
-      </motion.div>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          key={key}
+          initial={{ opacity: 0, scale: 0.75, y: 6 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8, y: -6 }}
+          transition={{ type: "spring", stiffness: 380, damping: 22 }}
+          className="relative pointer-events-none"
+        >
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-sm border border-pink-100/60 text-center max-w-[180px]">
+            <p className="text-xs text-purple-600 font-medium leading-snug">{msg}</p>
+          </div>
+          {/* Tail */}
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
+            <div className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-white/80" />
+          </div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 };

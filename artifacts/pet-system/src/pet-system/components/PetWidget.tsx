@@ -13,17 +13,30 @@ import {
   usePetMinimized,
 } from "../hooks/usePetState";
 import { usePetStore } from "../store/petStore";
-import { petAdapter } from "../adapters/petAdapter";
 import { getTheme } from "../themes/petThemes";
 import { PetAvatar } from "./PetAvatar";
 import { PetBubble } from "./PetBubble";
-import { PetMood } from "./PetMood";
-import { PetLevelBadge } from "./PetLevelBadge";
+import { PetStatusDots } from "./PetStatusDots";
 import { PetSleepOverlay } from "./PetSleepOverlay";
-import { PetActions } from "./PetActions";
 import { PetSparkle } from "./PetSparkle";
 
-export const PetWidget: React.FC = () => {
+interface PetWidgetProps {
+  onCompleteTask?: () => void;
+  onRestartTurn?: () => void;
+  onFeed?: () => void;
+  onSleep?: () => void;
+  sparkleTrigger?: number;
+  sparkleLabel?: string;
+}
+
+export const PetWidget: React.FC<PetWidgetProps> = ({
+  onCompleteTask,
+  onRestartTurn,
+  onFeed,
+  onSleep,
+  sparkleTrigger = 0,
+  sparkleLabel,
+}) => {
   usePetEngine();
 
   const mood = usePetMood();
@@ -36,139 +49,109 @@ export const PetWidget: React.FC = () => {
   const themeMode = usePetTheme();
   const minimized = usePetMinimized();
   const setMinimized = usePetStore((s) => s.actions.setMinimized);
-  const setThemeMode = usePetStore((s) => s.actions.setThemeMode);
 
   const theme = getTheme(themeMode);
   const isKawaii = themeMode === "kawaii";
 
-  const [sparkleTrigger, setSparkleTrigger] = React.useState(0);
-  const [sparkleLabel, setSparkleLabel] = React.useState<string | undefined>();
-  const [prevLevel, setPrevLevel] = React.useState(level);
-
-  React.useEffect(() => {
-    if (level > prevLevel) {
-      setSparkleTrigger((t) => t + 1);
-      setSparkleLabel(`Level Up! Lv.${level} 🎉`);
-      setPrevLevel(level);
-    }
-  }, [level, prevLevel]);
-
-  const handleCompleteTask = () => {
-    petAdapter.onTaskCompleted();
-    setSparkleTrigger((t) => t + 1);
-    setSparkleLabel("+20 XP ✨");
-  };
-
-  const handleRestartTurn = () => {
-    petAdapter.onTurnRestart();
-    setSparkleTrigger((t) => t + 1);
-    setSparkleLabel("Turn Restart! 🔄");
-  };
-
-  const handleFeed = () => {
-    petAdapter.onFeedPet();
-    setSparkleTrigger((t) => t + 1);
-    setSparkleLabel("Yummy! 🍭");
-  };
-
-  const handleSleep = () => {
-    if (sleeping) petAdapter.onWakeUp();
-    else petAdapter.onSleep();
-  };
-
-  const toggleTheme = () => {
-    setThemeMode(isKawaii ? "clean" : "kawaii");
+  const floatAnimation = {
+    y: [0, -8, 0],
+    transition: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {!minimized ? (
         <motion.div
           key="expanded"
-          initial={{ opacity: 0, scale: 0.85, y: 20 }}
+          initial={{ opacity: 0, scale: 0.85, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.85, y: 20 }}
-          transition={{ type: "spring", stiffness: 300, damping: 22 }}
-          className={`relative flex flex-col items-center gap-3 p-5 rounded-3xl border ${theme.border} ${theme.card} ${isKawaii ? theme.glow : theme.glow} w-full max-w-xs`}
+          exit={{ opacity: 0, scale: 0.8, y: 16 }}
+          transition={{ type: "spring", stiffness: 280, damping: 22 }}
+          className="relative flex flex-col items-center gap-3 pointer-events-none"
+          style={{ minWidth: 180 }}
         >
+          {/* Sleep overlay sits behind everything */}
           <PetSleepOverlay sleeping={sleeping} isKawaii={isKawaii} />
 
-          {/* Header controls */}
-          <div className="flex justify-between items-center w-full">
-            <span className={`text-xs font-bold ${isKawaii ? "text-purple-600" : "text-slate-600"}`}>
-              {isKawaii ? "✨ Mi Pet" : "Mi Pet"}
-            </span>
-            <div className="flex gap-2">
-              <button
-                onClick={toggleTheme}
-                className={`text-xs px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${
-                  isKawaii
-                    ? "border-pink-200 text-purple-500 hover:bg-pink-50"
-                    : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                }`}
-              >
-                {isKawaii ? "Clean" : "Kawaii"}
-              </button>
-              <button
-                onClick={() => setMinimized(true)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer text-sm leading-none w-5 h-5 flex items-center justify-center rounded-full hover:bg-slate-100"
-              >
-                −
-              </button>
-            </div>
+          {/* Minimize button — barely visible, top-right */}
+          <button
+            onClick={() => setMinimized(true)}
+            className={`absolute -top-2 -right-2 z-10 pointer-events-auto w-6 h-6 rounded-full flex items-center justify-center text-xs transition-all cursor-pointer ${
+              isKawaii
+                ? "bg-white/40 hover:bg-white/70 text-purple-300 hover:text-purple-500 backdrop-blur-sm border border-pink-200/30"
+                : "bg-white/10 hover:bg-white/20 text-slate-400 hover:text-slate-300 backdrop-blur-sm border border-white/10"
+            }`}
+          >
+            −
+          </button>
+
+          {/* Speech bubble — floats above avatar, auto-fades */}
+          <div className="h-12 flex items-end justify-center">
+            <PetBubble mood={mood} isKawaii={isKawaii} level={level} />
           </div>
 
-          {/* Pet avatar with sparkles */}
-          <div className="relative flex items-center justify-center h-28">
+          {/* Floating avatar */}
+          <motion.div
+            animate={floatAnimation}
+            className="relative flex items-center justify-center"
+          >
             <PetAvatar mood={mood} theme={theme} isKawaii={isKawaii} />
             <PetSparkle trigger={sparkleTrigger} isKawaii={isKawaii} label={sparkleLabel} />
-          </div>
+          </motion.div>
 
-          {/* Speech bubble */}
-          <PetBubble mood={mood} isKawaii={isKawaii} level={level} />
+          {/* Idle indicator — subtle */}
+          <AnimatePresence>
+            {idle && !sleeping && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className={`text-xs pointer-events-none ${
+                  isKawaii ? "text-pink-300/80" : "text-slate-500/60"
+                }`}
+              >
+                {isKawaii ? "🥺 lonely..." : "idle"}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {/* Stats */}
-          <PetMood mood={mood} happiness={happiness} energy={energy} theme={theme} isKawaii={isKawaii} />
-
-          {/* Level badge */}
-          <PetLevelBadge level={level} xpProgress={xpProgress} theme={theme} isKawaii={isKawaii} />
-
-          {/* Action buttons */}
-          <PetActions
-            onCompleteTask={handleCompleteTask}
-            onRestartTurn={handleRestartTurn}
-            onFeed={handleFeed}
-            onSleep={handleSleep}
-            theme={theme}
+          {/* Status dots — minimalist indicators */}
+          <PetStatusDots
+            happiness={happiness}
+            energy={energy}
+            mood={mood}
+            level={level}
+            xpProgress={xpProgress}
             isKawaii={isKawaii}
-            isSleeping={sleeping}
           />
-
-          {idle && !sleeping && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className={`text-xs text-center ${isKawaii ? "text-pink-400" : "text-slate-400"}`}
-            >
-              {isKawaii ? "🥺 Pet is feeling lonely..." : "Idle — interact to boost mood"}
-            </motion.div>
-          )}
         </motion.div>
       ) : (
         <motion.button
           key="minimized"
-          initial={{ opacity: 0, scale: 0.5 }}
+          initial={{ opacity: 0, scale: 0.4 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.5 }}
+          exit={{ opacity: 0, scale: 0.4 }}
+          transition={{ type: "spring", stiffness: 350, damping: 22 }}
           onClick={() => setMinimized(false)}
-          className={`w-14 h-14 rounded-full border ${theme.border} ${theme.card} ${isKawaii ? theme.glow : theme.glow} flex items-center justify-center cursor-pointer hover:scale-110 transition-transform`}
+          whileHover={{ scale: 1.12 }}
+          whileTap={{ scale: 0.92 }}
+          className={`pointer-events-auto w-14 h-14 rounded-full flex items-center justify-center cursor-pointer ${
+            isKawaii
+              ? "bg-white/30 backdrop-blur-md border border-pink-200/40 shadow-[0_0_24px_rgba(244,114,182,0.3)]"
+              : "bg-white/10 backdrop-blur-md border border-white/15 shadow-md"
+          }`}
         >
-          <span className="text-2xl select-none">{
-            mood === "sleeping" ? "💤" :
-            mood === "excited" ? "🎉" :
-            mood === "sad" ? "😢" :
-            mood === "tired" ? "😴" : "🐱"
-          }</span>
+          <motion.span
+            className="text-2xl select-none"
+            animate={{ scale: [1, 1.1, 1] }}
+            transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+          >
+            {mood === "sleeping" ? "💤"
+              : mood === "excited" ? "✨"
+              : mood === "sad" ? "🥺"
+              : mood === "tired" ? "😴"
+              : isKawaii ? "🐱" : "○"}
+          </motion.span>
         </motion.button>
       )}
     </AnimatePresence>

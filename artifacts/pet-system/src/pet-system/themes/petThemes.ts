@@ -2,6 +2,7 @@ import type { ThemeMode } from "../types/petTypes";
 
 export interface PetTheme {
   bg: string;
+  demoBg: string;
   card: string;
   accent: string;
   text: string;
@@ -20,41 +21,43 @@ export interface PetTheme {
 }
 
 export const KAWAII_THEME: PetTheme = {
-  bg: "from-pink-100 via-purple-50 to-blue-100",
-  card: "bg-white/80 backdrop-blur-sm",
+  bg: "from-pink-50 via-purple-50 to-sky-50",
+  demoBg: "from-fuchsia-950 via-purple-950 to-indigo-950",
+  card: "bg-white/70 backdrop-blur-md",
   accent: "#f472b6",
   text: "#6b21a8",
   subtext: "#a855f7",
-  border: "border-pink-200",
-  glow: "shadow-[0_0_30px_rgba(244,114,182,0.4)]",
+  border: "border-pink-200/50",
+  glow: "shadow-[0_0_40px_rgba(244,114,182,0.3)]",
   badge: "bg-gradient-to-r from-pink-400 to-purple-500",
   badgeText: "text-white",
   button: "bg-gradient-to-r from-pink-400 to-purple-500 hover:from-pink-500 hover:to-purple-600",
   buttonText: "text-white",
-  progressBg: "bg-pink-100",
+  progressBg: "bg-pink-100/60",
   progressFill: "from-pink-400 to-purple-500",
   petBody: "#f9a8d4",
-  petFace: "#fbcfe8",
+  petFace: "#fce7f3",
   petAccent: "#e879f9",
 };
 
 export const CLEAN_THEME: PetTheme = {
-  bg: "from-gray-50 to-slate-100",
-  card: "bg-white",
-  accent: "#3b82f6",
-  text: "#1e293b",
-  subtext: "#64748b",
-  border: "border-slate-200",
-  glow: "shadow-md",
-  badge: "bg-slate-800",
-  badgeText: "text-white",
-  button: "bg-slate-800 hover:bg-slate-700",
-  buttonText: "text-white",
-  progressBg: "bg-slate-100",
-  progressFill: "from-blue-400 to-blue-600",
+  bg: "from-slate-100 to-gray-100",
+  demoBg: "from-slate-900 via-slate-800 to-zinc-900",
+  card: "bg-white/20 backdrop-blur-xl",
+  accent: "#94a3b8",
+  text: "#334155",
+  subtext: "#94a3b8",
+  border: "border-white/20",
+  glow: "shadow-[0_4px_32px_rgba(0,0,0,0.08)]",
+  badge: "bg-white/10 backdrop-blur-sm border border-white/20",
+  badgeText: "text-slate-300",
+  button: "bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-sm",
+  buttonText: "text-slate-300",
+  progressBg: "bg-white/10",
+  progressFill: "from-slate-400 to-slate-300",
   petBody: "#94a3b8",
   petFace: "#cbd5e1",
-  petAccent: "#3b82f6",
+  petAccent: "#64748b",
 };
 
 export function getTheme(mode: ThemeMode): PetTheme {
