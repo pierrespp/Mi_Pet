@@ -2,7 +2,7 @@ export type PetId = "mi" | "kuro" | "mochi" | "hoshi" | "yuki";
 export type PetMood = "ecstatic" | "happy" | "neutral" | "sad" | "sleepy" | "worried";
 export type ThemeMode = "kawaii" | "clean";
 export type ReactionType = "excited" | "happy" | "celebration" | "sad" | "worried";
-export type CelebrationType = "mini" | "mega" | null;
+export type CelebrationType = "micro" | "mega" | null;
 
 export interface PetReaction {
   id: string;
@@ -27,6 +27,7 @@ export interface PetState {
   tasksCompleted: number;
   themeMode: ThemeMode;
   minimized: boolean;
+  isCompact: boolean;
   reactionQueue: PetReaction[];
   celebration: CelebrationType;
 }
@@ -42,6 +43,7 @@ export interface PetActions {
   setSleep: (sleep: boolean) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setMinimized: (v: boolean) => void;
+  setIsCompact: (v: boolean) => void;
   setLastInteraction: (time: number) => void;
   enqueueReaction: (message: string, type: ReactionType, duration?: number) => void;
   consumeReaction: () => void;

@@ -6,53 +6,69 @@ interface CelebrationFXProps {
   celebration: CelebrationType;
 }
 
-const PARTICLES = ["✨", "🌸", "⭐", "💖", "🎀", "🌟", "✦", "🎉"];
+const MEGA_EMOJIS = ["✨", "🌸", "⭐"];
 
-function makeParticles(count: number) {
-  return Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * 360;
-    const dist = 50 + Math.random() * 50;
+function makeMegaParticles() {
+  return Array.from({ length: 8 }, (_, i) => {
+    // Arc upward: spread from -145° to -35° (top half)
+    const angle = -145 + (i / 7) * 110;
+    const dist = 32 + Math.random() * 24;
     const rad = (angle * Math.PI) / 180;
     return {
       id: i,
       tx: Math.round(Math.cos(rad) * dist),
-      ty: Math.round(Math.sin(rad) * dist - 20),
-      emoji: PARTICLES[i % PARTICLES.length],
-      size: 12 + Math.floor(Math.random() * 8),
-      delay: (i / count) * 0.25,
+      ty: Math.round(Math.sin(rad) * dist),
+      emoji: MEGA_EMOJIS[i % MEGA_EMOJIS.length],
+      size: 10 + Math.floor(Math.random() * 5),
+      delay: (i / 8) * 0.18,
     };
   });
 }
 
-const MINI_PARTICLES = makeParticles(8);
-const MEGA_PARTICLES = makeParticles(20);
+const MEGA_PARTICLES = makeMegaParticles();
 
 export const CelebrationFX: React.FC<CelebrationFXProps> = ({ celebration }) => {
-  const particles = celebration === "mega" ? MEGA_PARTICLES : MINI_PARTICLES;
-  const duration = celebration === "mega" ? 1.6 : 1.0;
-
   return (
     <AnimatePresence>
-      {celebration && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
-          {particles.map((p) => (
+      {celebration === "mega" && (
+        <div
+          key="mega"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          aria-hidden
+        >
+          {MEGA_PARTICLES.map((p) => (
             <motion.span
-              key={`${celebration}-${p.id}`}
+              key={p.id}
               className="absolute select-none"
               style={{ fontSize: p.size }}
               initial={{ opacity: 0, x: 0, y: 0, scale: 0 }}
               animate={{
-                opacity: [0, 1, 1, 0],
+                opacity: [0, 0.8, 0.6, 0],
                 x: p.tx,
                 y: p.ty,
-                scale: [0, 1.2, 1, 0],
+                scale: [0, 1.1, 0.9, 0],
               }}
-              transition={{ duration, delay: p.delay, ease: "easeOut" }}
+              transition={{ duration: 1.2, delay: p.delay, ease: "easeOut" }}
             >
               {p.emoji}
             </motion.span>
           ))}
         </div>
+      )}
+
+      {celebration === "micro" && (
+        <motion.span
+          key="micro"
+          className="pointer-events-none absolute select-none text-sm"
+          style={{ top: "8%", left: "50%", transform: "translateX(-50%)", zIndex: 10 }}
+          initial={{ opacity: 0, y: 0, scale: 0.5 }}
+          animate={{ opacity: [0, 0.9, 0], y: -36, scale: [0.5, 1.1, 0.8] }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+          aria-hidden
+        >
+          ⭐
+        </motion.span>
       )}
     </AnimatePresence>
   );

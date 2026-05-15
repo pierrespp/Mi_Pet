@@ -3,7 +3,7 @@ import { debounce } from "../utils/petUtils";
 
 const KEY = "mi-pet-system-v2";
 
-type Saveable = Omit<PetState, "idle" | "reactionQueue" | "celebration">;
+type Saveable = Omit<PetState, "idle" | "reactionQueue" | "celebration" | "isCompact">;
 
 export function loadState(): Partial<Saveable> {
   try {
@@ -17,7 +17,7 @@ export function loadState(): Partial<Saveable> {
 
 function _save(state: PetState): void {
   try {
-    const { idle: _i, reactionQueue: _r, celebration: _c, ...rest } = state;
+    const { idle: _i, reactionQueue: _r, celebration: _c, isCompact: _ic, ...rest } = state;
     localStorage.setItem(KEY, JSON.stringify({ ...rest, lastSeen: Date.now() }));
   } catch {
     // ignore

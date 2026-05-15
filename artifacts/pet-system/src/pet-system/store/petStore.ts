@@ -28,6 +28,7 @@ const DEFAULT_STATE = {
   tasksCompleted: 0,
   themeMode: "kawaii" as ThemeMode,
   minimized: false,
+  isCompact: true,
   reactionQueue: [] as PetReaction[],
   celebration: null as CelebrationType,
 };
@@ -88,6 +89,8 @@ export const usePetStore = create<PetStore>()(
       setThemeMode: (themeMode: ThemeMode) => set({ themeMode }),
 
       setMinimized: (minimized: boolean) => set({ minimized }),
+
+      setIsCompact: (isCompact: boolean) => set({ isCompact }),
 
       setLastInteraction: (time: number) => set({ lastInteraction: time }),
 

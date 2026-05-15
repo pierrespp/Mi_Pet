@@ -1,0 +1,229 @@
+🐾 Mi Pet System — Refinamentos Finais
+Prompt Complementar para o Agente Replit
+
+Este prompt complementa o redesign anterior já implementado.
+NÃO refazer o que já está funcionando — apenas ajustar os pontos abaixo.
+
+
+AJUSTE 1 — Cores dos Pets (correção)
+Dois pets ficaram com a mesma cor #fbbf24. Corrigir:
+Kuro:  cor principal #1e1b4b (azul-noite escuro), cor secundária #312e81
+Mochi: cor principal #fef3c7 (creme), cor secundária #fde68a
+Apenas alterar as variáveis de cor nos arquivos kuro.jsx e mochi.jsx.
+Não alterar estrutura, SVG ou lógica — só as cores.
+
+AJUSTE 2 — Reduzir Partículas (celebração mais sutil)
+Situação atual (problemática):
+
+onAllTasksCompleted() dispara 20 partículas
+Pode causar queda de FPS em mobile
+Visual de "festa neon" — não condiz com o Mi To Do aesthetic
+
+O que fazer:
+Celebração grande (onAllTasksCompleted):
+javascript// DE: 20 partículas
+// PARA: 8 partículas máximo
+
+// Partículas menores: 10-14px (era 12-18px)
+// Duração menor: 1.2s (era 1.5-2s)
+// Opacidade máxima: 0.8 (era 1.0)
+// Apenas: ✨ 🌸 ⭐ (remover 💖 🎀 🌟 — menos poluição)
+// Direção: arco suave para cima (não 360°)
+
+// MANTER: spin do pet + bounce + glow
+// O impacto emocional vem do pet, não das partículas
+Celebração pequena (onTaskCompleted):
+javascript// DE: 5 partículas
+// PARA: 3 partículas ou apenas 1 emoji flutuando (+⭐)
+
+// Micro-reação: apenas o pet faz bounce leve
+// Emoji sobe e some: opacity 1 → 0, translateY -30px, 0.8s
+// Sem partículas espalhadas — muito barulho para ação comum
+Regra geral para partículas daqui pra frente:
+Menos é mais.
+O pet reage — as partículas apenas sussurram.
+Nunca gritar com partículas.
+
+AJUSTE 3 — Falas Contextuais (raridade obrigatória)
+Situação atual (risco):
+
+onAppOpen() pode falar toda vez que o app abre
+onWorkspaceIdle() pode falar com frequência
+Resultado: pet irritante, invasivo, ignorado
+
+O que fazer:
+Adicionar throttle por tipo de fala:
+javascript// Em petStore ou petEngine, adicionar:
+
+const SPEECH_COOLDOWNS = {
+  morning_greeting: 8 * 60 * 60 * 1000,   // 1x por dia (8h de cooldown)
+  night_greeting:   8 * 60 * 60 * 1000,   // 1x por dia
+  idle_message:     2 * 60 * 60 * 1000,   // 1x a cada 2h
+  streak_message:   24 * 60 * 60 * 1000,  // 1x por dia
+  task_overdue:     30 * 60 * 1000,        // 1x a cada 30min (por pet, não por tarefa)
+}
+
+// Salvar lastSpokenAt por tipo no localStorage
+// Antes de enfileirar qualquer fala contextual, verificar cooldown
+// Se dentro do cooldown: silenciar (não enfileirar nada)
+// Reações a ações diretas do usuário (completar tarefa, alimentar) = SEM cooldown
+Falas de boas-vindas: máximo 1 por sessão:
+javascript// onAppOpen() só fala se:
+// 1. Nunca falou hoje (lastSpokenAt.morning_greeting < hoje 00h00)
+// 2. E é a primeira abertura do app nesta sessão (sessionStorage flag)
+
+// Implementar com:
+const alreadyGreetedToday = checkCooldown('morning_greeting');
+const alreadyGreetedThisSession = sessionStorage.getItem('pet_greeted');
+
+if (!alreadyGreetedToday && !alreadyGreetedThisSession) {
+  sessionStorage.setItem('pet_greeted', 'true');
+  // enfileirar fala
+}
+
+AJUSTE 4 — Modo Compacto como Padrão
+Mudança de comportamento:
+javascript// ANTES: modo compacto era opcional (botão ◎)
+// AGORA: modo compacto é o estado PADRÃO ao abrir o app
+
+// Estado inicial no Zustand:
+const initialState = {
+  isCompact: true,   // ERA: false
+  // ... resto igual
+}
+Regras de expansão automática:
+javascript// O widget expande automaticamente APENAS quando:
+
+const shouldAutoExpand = (event) => {
+  return [
+    'onAllTasksCompleted',    // evento de maior impacto
+    'onDailyStreak',          // streak merece destaque
+    'onLevelUp',              // subiu de nível
+  ].includes(event);
+}
+
+// Para esses eventos:
+// 1. Expandir widget (isCompact = false)
+// 2. Executar animação de celebração
+// 3. Após 5 segundos, voltar ao compacto automaticamente
+
+// onTaskCompleted: NÃO expande — apenas micro-reação no modo compacto
+// onTaskOverdue: NÃO expande — apenas bolinha de fala sutil no compacto
+// onTaskAdded: NÃO expande — silencioso
+Visual do modo compacto refinado:
+css/* Pet compacto: 64px, centralizado, flutuando */
+/* Ao hover (desktop): aparece tooltip com mood atual */
+/* Ao click: expande com animação suave */
+
+.pet-compact {
+  width: 64px;
+  height: 64px;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pet-compact:hover {
+  transform: scale(1.1) translateY(-3px);
+}
+
+/* No modo compacto, reações aparecem como: */
+/* - Emoji pequeno flutuando acima do pet (sem bolha de fala) */
+/* - Pet faz micro-bounce */
+/* - Sem expansão de UI */
+
+/* Indicador de mood no compacto: */
+/* Ponto colorido abaixo do pet (4px, cor do mood atual) */
+/* Não texto, não label — apenas o ponto */
+
+AJUSTE 5 — Regra de Ouro: Pet Complementa, Nunca Compete
+Verificação final — garantir estes comportamentos:
+O pet NUNCA deve:
+❌ Bloquear interação com tarefas (z-index correto)
+❌ Fazer sons (zero áudio — nunca implementar)
+❌ Aparecer em fullscreen ou tomar foco
+❌ Vibrar o dispositivo
+❌ Mostrar notificações push
+❌ Ter animações > 5 segundos de duração
+❌ Falar mais de 2x por hora por conta própria
+❌ Exibir mais de 8 partículas simultâneas
+❌ Travar scroll do app principal
+O pet SEMPRE deve:
+✅ Ter pointer-events: none no modo compacto (exceto o próprio pet)
+✅ Respeitar prefers-reduced-motion
+✅ Ser dismissível (X ou clique fora fecha/compacta)
+✅ Funcionar offline (sem chamadas externas)
+✅ Ter todas animações pausadas quando aba não está visível
+   (document.visibilityState === 'hidden')
+Implementar prefers-reduced-motion:
+css@media (prefers-reduced-motion: reduce) {
+  .pet-body,
+  .ambient-orb,
+  .pet-glow,
+  .xp-bar::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+Pausar animações quando aba inativa:
+javascript// Em petEngine.ts, adicionar:
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    // pausar o setInterval do engine
+    // pausar animações CSS via classe no root element
+    document.getElementById('pet-root')?.classList.add('pet-paused');
+  } else {
+    // retomar
+    document.getElementById('pet-root')?.classList.remove('pet-paused');
+  }
+});
+
+// CSS:
+.pet-paused * {
+  animation-play-state: paused !important;
+}
+
+RESUMO DO QUE ALTERAR
+1. kuro.jsx      → cor #1e1b4b / #312e81
+2. mochi.jsx     → cor #fef3c7 / #fde68a
+3. CelebrationFX → 20 partículas → máximo 8, menores, mais sutis
+4. onTaskComplete → remover partículas, manter só micro-bounce + 1 emoji
+5. petEngine     → adicionar SPEECH_COOLDOWNS por tipo de fala
+6. onAppOpen     → throttle: 1x por dia + 1x por sessão
+7. petStore      → isCompact: true como estado inicial
+8. Auto-expand   → apenas onAllTasksCompleted, onDailyStreak, onLevelUp
+9. Modo compacto → ponto de mood (4px) ao invés de texto
+10. prefers-reduced-motion → implementar CSS media query
+11. visibilitychange → pausar engine e animações quando aba inativa
+Não alterar:
+
+Arquitetura do adapter pattern
+Sistema de fila de reações
+Estrutura dos 5 pets (apenas cores do Kuro e Mochi)
+Zustand store (exceto isCompact inicial)
+Sistema de persistência
+
+
+TELA DE SELEÇÃO DE PETS (se ainda não implementada)
+Se o PetSelectionModal ainda não foi criado, adicionar agora:
+Visual:
+- Modal glassmorphism (backdrop-blur: 20px)
+- Overlay: rgba(15, 10, 30, 0.6) — roxo escuro, não preto
+- Título: "Escolha seu companheiro" (fonte Nunito 700, sem emoji no título)
+- Grid 2 colunas × 3 linhas (última linha centralizada com o 5º pet)
+- Cada card de pet:
+  → Pet animado (flutuando, 72px)
+  → Nome em Nunito 700
+  → 1 linha de personalidade em Nunito 300
+  → Pet ativo: borda 1.5px com cor do pet, glow pulsante suave
+- Botão "Adotar" apenas no pet hover/selecionado
+- Fechar: clique fora do modal ou botão × discreto
+
+Comportamento:
+- Trocar pet: joy/energy resetam para 70, XP e level mantidos
+- Pet anterior: fala "Até logo! 🌸" antes de sumir
+- Novo pet: fala "Oi! Fico feliz em te conhecer! ✨" ao aparecer
+- Ambas as falas dentro da fila normal (sem bypass)
+- Acessar via: ícone de patinha 🐾 no canto do widget expandido
+
+Refinamentos finais — Mi Pet System v2.1
+Foco: sutileza, performance, modo compacto como padrão

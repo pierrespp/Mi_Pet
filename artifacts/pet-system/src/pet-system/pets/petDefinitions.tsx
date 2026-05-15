@@ -246,13 +246,13 @@ export const PET_DEFINITIONS: Record<PetId, PetDef> = {
   kuro: {
     id: "kuro", name: "Kuro",
     description: "Calmo, misterioso. Adora noites produtivas 🌙",
-    primaryColor: "#818cf8", glowColor: "rgba(129,140,248,0.4)",
+    primaryColor: "#1e1b4b", glowColor: "rgba(99,102,241,0.3)",
     SVG: KuroSVG,
   },
   mochi: {
     id: "mochi", name: "Mochi",
     description: "Sonolento mas leal — reage às suas pausas ☁️",
-    primaryColor: "#fbbf24", glowColor: "rgba(251,191,36,0.35)",
+    primaryColor: "#fef3c7", glowColor: "rgba(253,230,138,0.35)",
     SVG: MochiSVG,
   },
   hoshi: {

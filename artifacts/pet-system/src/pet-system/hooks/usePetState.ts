@@ -21,3 +21,4 @@ export const usePetReactionQueue = (): PetReaction[] => usePetStore((s) => s.rea
 export const usePetCelebration = (): CelebrationType => usePetStore((s) => s.celebration);
 export const usePetStreakDays = (): number => usePetStore((s) => s.streakDays);
 export const usePetTasksCompleted = (): number => usePetStore((s) => s.tasksCompleted);
+export const usePetIsCompact = (): boolean => usePetStore((s) => s.isCompact);

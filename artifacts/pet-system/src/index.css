@@ -95,3 +95,23 @@
   0%   { opacity: 1; transform: translate(0, 0) scale(1); }
   100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
 }
+
+/* ── Pause all animations when tab is hidden ── */
+.pet-paused * {
+  animation-play-state: paused !important;
+}
+
+/* ── Respect prefers-reduced-motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .pet-float,
+  .pet-breathe,
+  .orb-a,
+  .orb-b,
+  .glow-selected,
+  .bubble-appear,
+  .pet-celebrate,
+  .pet-bounce {
+    animation: none !important;
+    transition: none !important;
+  }
+}
