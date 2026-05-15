@@ -1,45 +1,23 @@
 import { usePetStore } from "../store/petStore";
-import type { PetMood, ThemeMode } from "../types/petTypes";
-import { XP_PER_LEVEL } from "../types/petTypes";
+import { getXpProgress } from "../utils/petUtils";
+import type { PetMood, ThemeMode, PetId, PetReaction, CelebrationType } from "../types/petTypes";
 
-export function usePetMood(): PetMood {
-  return usePetStore((s) => s.mood);
-}
-
-export function usePetHappiness(): number {
-  return usePetStore((s) => s.happiness);
-}
-
-export function usePetEnergy(): number {
-  return usePetStore((s) => s.energy);
-}
-
-export function usePetLevel(): number {
-  return usePetStore((s) => s.level);
-}
-
-export function usePetXp(): number {
-  return usePetStore((s) => s.xp);
-}
-
-export function usePetXpProgress(): number {
-  const level = usePetStore((s) => s.level);
+export const usePetMood = (): PetMood => usePetStore((s) => s.mood);
+export const usePetHappiness = (): number => usePetStore((s) => s.happiness);
+export const usePetEnergy = (): number => usePetStore((s) => s.energy);
+export const usePetLevel = (): number => usePetStore((s) => s.level);
+export const usePetXp = (): number => usePetStore((s) => s.xp);
+export const usePetXpProgress = (): number => {
   const xp = usePetStore((s) => s.xp);
-  return Math.min((xp / (level * XP_PER_LEVEL)) * 100, 100);
-}
-
-export function usePetSleep(): boolean {
-  return usePetStore((s) => s.sleep);
-}
-
-export function usePetIdle(): boolean {
-  return usePetStore((s) => s.idle);
-}
-
-export function usePetTheme(): ThemeMode {
-  return usePetStore((s) => s.themeMode);
-}
-
-export function usePetMinimized(): boolean {
-  return usePetStore((s) => s.minimized);
-}
+  const level = usePetStore((s) => s.level);
+  return getXpProgress(xp, level);
+};
+export const usePetSleep = (): boolean => usePetStore((s) => s.sleep);
+export const usePetIdle = (): boolean => usePetStore((s) => s.idle);
+export const usePetTheme = (): ThemeMode => usePetStore((s) => s.themeMode);
+export const usePetMinimized = (): boolean => usePetStore((s) => s.minimized);
+export const usePetId = (): PetId => usePetStore((s) => s.petId);
+export const usePetReactionQueue = (): PetReaction[] => usePetStore((s) => s.reactionQueue);
+export const usePetCelebration = (): CelebrationType => usePetStore((s) => s.celebration);
+export const usePetStreakDays = (): number => usePetStore((s) => s.streakDays);
+export const usePetTasksCompleted = (): number => usePetStore((s) => s.tasksCompleted);

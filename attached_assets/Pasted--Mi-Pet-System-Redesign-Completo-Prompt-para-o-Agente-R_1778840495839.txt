@@ -1,0 +1,615 @@
+# 🐾 Mi Pet System — Redesign Completo
+## Prompt para o Agente Replit
+
+---
+
+## CONTEXTO DO PROJETO
+
+Este é o sistema de mascote do **Mi To Do List**, um app de produtividade premium.  
+O pet atual funciona tecnicamente mas visualmente está errado — parece um dashboard de RPG/painel administrativo.
+
+**O que MANTER (não alterar):**
+- Arquitetura Zustand existente
+- Sistema de adaptadores/plugin
+- Lazy loading e performance
+- Estrutura modular de arquivos
+
+**O que REFAZER completamente:**
+- Direção visual e artística
+- UX emocional
+- Presença do mascote na tela
+- Seleção de pets (múltiplos)
+- Sistema de reação a tarefas
+
+---
+
+## OBJETIVO PRINCIPAL
+
+Transformar o pet de "painel técnico gamificado" em **companheiro emocional vivo** — um widget premium flutuante que existe dentro do Mi To Do List de forma orgânica e atmosférica.
+
+**Referências visuais obrigatórias:**
+- Sanrio / Hello Kitty aesthetic
+- Desktop companions (como Shimeji)
+- iPad productivity widgets
+- Tamagotchi emocional moderno
+- Mi To Do aesthetic (clean, kawaii, premium)
+
+---
+
+## PARTE 1 — MÚLTIPLOS PETS (Seleção de Mascotes)
+
+### Criar 5 pets iniciais, cada um com personalidade distinta:
+
+```
+PET 1 — Mi (padrão atual)
+- Forma: bolinha roxa fofa com orelhinhas
+- Personalidade: animada, expressiva, carinhosa
+- Cor principal: #c084fc (lilás)
+- Especialidade: celebra tarefas concluídas com entusiasmo
+
+PET 2 — Kuro
+- Forma: gatinho preto pequenininho
+- Personalidade: calmo, misterioso, elegante
+- Cor principal: #1e1b4b (azul-noite)
+- Especialidade: fica animado quando o usuário trabalha de madrugada
+
+PET 3 — Mochi
+- Forma: urso branco arredondado estilo mochi
+- Personalidade: sonolento, fofo, preguiçoso mas leal
+- Cor principal: #fef3c7 (creme)
+- Especialidade: reage a pausas e descanso
+
+PET 4 — Hoshi
+- Forma: estrela dourada animada com olhinhos
+- Personalidade: energética, motivadora, positiva
+- Cor principal: #fbbf24 (dourado)
+- Especialidade: celebra streaks e sequências de produtividade
+
+PET 5 — Yuki
+- Forma: coelhinho azul-gelo pequeno
+- Personalidade: tímida, gentil, se esconde quando o usuário está estressado
+- Cor principal: #bae6fd (azul bebê)
+- Especialidade: aparece quando o usuário completa todas as tarefas do dia
+```
+
+### Tela de seleção de pet:
+- Modal flutuante com glassmorphism
+- Preview animado de cada pet
+- Nome e descrição da personalidade
+- Botão "Adotar" suave
+- Pet selecionado fica com borda brilhante sutil
+- Salvar seleção no Zustand e localStorage
+
+---
+
+## PARTE 2 — SISTEMA DE REAÇÕES A TAREFAS
+
+### O pet deve reagir automaticamente a eventos do To Do List:
+
+```javascript
+// EVENTOS QUE O PET DETECTA:
+
+onTaskCompleted(task) {
+  // Pet fica feliz, pula, exibe partículas ✨
+  // Fala: "Arrasou! 🎉" ou "Isso! Mais uma! ⭐"
+  // Animação: bounce + glow por 2 segundos
+  // Aumenta joy +15, xp +20
+}
+
+onAllTasksCompleted() {
+  // Pet fica EUFÓRICO — animação especial de celebração
+  // Fala: "Você é incrível!! Todas as tarefas! 💖"
+  // Animação: spin + estrelas ao redor por 5 segundos
+  // Aumenta joy +50, xp +100
+  // Exibe badge especial por 24h
+}
+
+onTaskOverdue(task) {
+  // Pet fica preocupado/triste
+  // Fala: "Ei... essa tarefa ficou pra trás 🥺"
+  // Animação: olhos preocupados, movimento lento
+  // Diminui joy -10
+}
+
+onLongIdleTime(minutes) {
+  // Se usuário não abriu o app por X horas
+  // Pet parece saudoso, exibe bolha "Tô com saudades..."
+  // Animação: boceja, olhos meio fechados
+  // Diminui energy -5 por hora de inatividade
+}
+
+onNewTaskAdded() {
+  // Pet olha para o lado curioso
+  // Fala: "Nova missão! Bora! 💪"
+  // Animação: olhos brilham
+}
+
+onTaskDeleted() {
+  // Pet faz expressão levemente triste
+  // Fala: "Ah, removeu... tudo bem! 🌸"
+}
+
+onStreakDay(days) {
+  // A cada dia consecutivo de uso
+  // Pet fica empolgado proporcional aos dias
+  // Fala: "X dias seguidos!! Uau! 🔥"
+}
+
+onMorningFirstOpen() {
+  // Primeira abertura do dia (entre 6h-12h)
+  // Pet fala: "Bom dia! Que dia lindo pra ser produtivo! ☀️"
+}
+
+onNightSession() {
+  // Abertura após 22h
+  // Pet fala: "Trabalhando de noite? Descanse logo! 🌙"
+  // Pet parece com sono mas presente
+}
+```
+
+### Sistema de fila de reações:
+- Nunca interromper uma animação com outra
+- Fila FIFO para eventos simultâneos
+- Máximo 3 reações em espera
+- Reações mais antigas descartadas se a fila encher
+
+---
+
+## PARTE 3 — REDESIGN VISUAL COMPLETO
+
+### 3.1 — O Pet em Si (SVG animado)
+
+**REGRAS PARA TODOS OS PETS:**
+
+```css
+/* Animações obrigatórias para todos os pets */
+
+/* 1. Respiração/flutuação contínua */
+@keyframes pet-float {
+  0%, 100% { transform: translateY(0px) rotate(-1deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+animation: pet-float 4s ease-in-out infinite;
+
+/* 2. Piscar aleatório (não sincronizado) */
+/* Piscar a cada 2-5 segundos, aleatório */
+/* Olho fecha em 100ms, abre em 150ms */
+
+/* 3. Respiração do corpo */
+@keyframes body-breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.03) scaleX(0.98); }
+}
+animation: body-breathe 3s ease-in-out infinite;
+
+/* 4. Hover — pet reage ao mouse */
+.pet:hover {
+  animation-play-state: paused;
+  transform: scale(1.08) translateY(-4px);
+  filter: drop-shadow(0 12px 24px rgba(var(--pet-color), 0.4));
+  transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 5. Click — pet reage ao toque */
+.pet:active {
+  transform: scale(0.95);
+  transition: 0.1s ease;
+}
+```
+
+**Estrutura SVG de cada pet:**
+```
+- Corpo principal (forma arredondada, gradiente suave)
+- Bochechas (ellipse com gradiente rosa, blur suave)
+- Olhos (ellipse com ponto branco de brilho)
+- Boca (path que muda conforme humor)
+- Acessório único (orelha, estrela, laço, etc)
+- Glow aura (círculo blur atrás, animado)
+```
+
+**Sistema de expressões (boca muda conforme joy):**
+```javascript
+const expressions = {
+  ecstatic: "M48 70 Q60 82 72 70",   // sorriso grande
+  happy:    "M50 72 Q60 79 70 72",   // sorriso médio  
+  neutral:  "M52 73 Q60 75 68 73",   // sorriso leve
+  sad:      "M52 76 Q60 71 68 76",   // boquinha triste
+  sleepy:   "M53 74 Q60 74 67 74",   // linha reta
+}
+// Transição suave entre expressões com CSS transition
+```
+
+### 3.2 — Layout do Companion Widget
+
+**NÃO usar:**
+- Cards com bordas duras
+- Grid rígido
+- Barras de status óbvias com label "Happiness: 80/100"
+- Botões quadrados estilo dashboard
+- Qualquer visual que lembre HUD de jogo
+
+**USAR:**
+
+```
+Layout flutuante:
+┌─────────────────────────────────────┐
+│  [orbs de luz ambientais animadas]  │
+│                                     │
+│     🐾 PET (flutuando, vivo)       │
+│     ╰ bolinha de fala suave        │
+│                                     │
+│  ○ mood badge glassmorphism        │
+│                                     │
+│  [pill joy] [pill energy]           │
+│                                     │
+│  [feed 🍡] [rest 🌙] [pet 🫶]      │
+│                                     │
+│  ─── nv.3 ████░░░░ 140xp ───       │
+└─────────────────────────────────────┘
+```
+
+**Estética obrigatória:**
+```css
+/* Glassmorphism nos elementos de UI */
+.glass-element {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.80);
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Orbs ambientais animadas (atmosfera) */
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+  animation: orb-drift 8s ease-in-out infinite alternate;
+}
+
+/* Sem bordas duras, sem cards quadrados */
+/* Todos os elementos: border-radius mínimo 14px */
+/* Espaçamento generoso entre elementos */
+/* Sem background sólido — sempre translúcido */
+```
+
+### 3.3 — Bolinha de Fala (Speech Bubble)
+
+```css
+.speech-bubble {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  /* Triângulo apontando pro pet */
+  /* Aparece com fade-in suave */
+  /* Texto muda conforme evento/humor */
+  animation: bubble-appear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Fila de falas — nunca cortar fala no meio */
+/* Fala fica visível por 3 segundos, some com fade-out */
+/* Se não há fala, bolha fica com frase de estado padrão */
+```
+
+### 3.4 — Pills de Status (Substituem barras de HUD)
+
+**Ao invés de barras de progresso brutas, usar pills contextuais:**
+
+```
+Joy:
+- 80-100: "🌸 Radiante"  (pill rosa suave)
+- 60-79:  "☀️ Feliz"     (pill amarelo suave)  
+- 40-59:  "🌤 Tranquila" (pill azul suave)
+- 20-39:  "😴 Cansada"   (pill cinza suave)
+- 0-19:   "🥺 Tristinha" (pill lilás escuro suave)
+
+Energy:
+- 80-100: "⚡ Energizada"
+- 50-79:  "🌿 Descansada"
+- 20-49:  "😮‍💨 Cansada"
+- 0-19:   "💤 Exausta"
+```
+
+Cada pill: glassmorphism, cor temática suave, emoji + texto, sem número explícito.
+
+---
+
+## PARTE 4 — MODO CLEAN (Realmente Minimalista)
+
+### Quando modo Clean ativado:
+
+```javascript
+// O pet ENCOLHE para 60px (de 120px)
+// Fica no canto inferior direito
+// Apenas o pet flutuando, sem UI ao redor
+// Hover revela bolinha de fala discreta
+// Click expande para o widget completo
+// Todos os orbs ambientais: opacity 0.05
+// Vitals e botões: display none
+// Apenas pet + mood emoji discreto abaixo
+
+// Estética modo clean:
+// Sem cores vivas
+// Pet com opacity 0.85
+// Sombra muito suave
+// Parece um widget de relógio de smartwatch
+```
+
+---
+
+## PARTE 5 — INTEGRAÇÃO COM O TO DO LIST
+
+### API do Pet para o App Principal:
+
+```javascript
+// Exportar estas funções do sistema de pet:
+
+export const petAPI = {
+  // Chamar quando tarefa for concluída
+  onTaskComplete: (taskName) => { ... },
+  
+  // Chamar quando TODAS as tarefas do dia forem concluídas
+  onAllTasksDone: () => { ... },
+  
+  // Chamar quando tarefa atrasar
+  onTaskOverdue: (taskName, hoursLate) => { ... },
+  
+  // Chamar quando nova tarefa for criada
+  onTaskAdded: (taskName) => { ... },
+  
+  // Chamar quando tarefa for deletada
+  onTaskDeleted: () => { ... },
+  
+  // Chamar ao abrir o app (detecta horário)
+  onAppOpen: () => { ... },
+  
+  // Chamar para streak diário
+  onDailyStreak: (days) => { ... },
+  
+  // Obter estado atual do pet (para salvar)
+  getState: () => ({ joy, energy, xp, level, petId }),
+  
+  // Restaurar estado salvo
+  loadState: (savedState) => { ... },
+}
+
+// O app principal importa petAPI e chama os métodos nos momentos certos
+// O pet reage automaticamente sem precisar de lógica extra no app
+```
+
+### Persistência de dados:
+
+```javascript
+// Salvar no localStorage:
+const PET_STORAGE_KEY = 'mi-todo-pet-state';
+
+const stateToSave = {
+  petId: 'mi',          // qual pet está selecionado
+  joy: 80,              // 0-100
+  energy: 65,           // 0-100
+  xp: 140,              // acumulado
+  level: 3,             // calculado do xp
+  lastSeen: Date.now(), // para calcular inatividade
+  tasksCompleted: 0,    // total histórico
+  streakDays: 0,        // dias consecutivos
+  longestStreak: 0,     // recorde
+}
+
+// Auto-salvar a cada mudança de estado (Zustand subscribe)
+// Auto-carregar ao montar o componente
+// Decair joy/energy com base em lastSeen (máx -30 total)
+```
+
+---
+
+## PARTE 6 — TELA DE SELEÇÃO DE PET
+
+### Componente `PetSelectionModal`:
+
+```
+Visual:
+- Modal com glassmorphism pesado (blur 20px)
+- Background overlay suave (não preto — roxo/rosa 15% opacity)
+- Título: "Escolha seu companheiro 🌸"
+- Grid 2x3 de pets (ou scroll horizontal no mobile)
+- Cada pet:
+  - Miniatura animada (flutuando)
+  - Nome em fonte arredondada
+  - Frase de personalidade (1 linha)
+  - Pet atual: borda brilhante animada (glow pulsante)
+- Botão "Adotar [Nome]" na parte inferior
+- Botão X discreto para fechar
+- Animação de entrada: slide-up + fade
+
+Comportamento:
+- Trocar de pet não reseta xp/level
+- Trocar de pet reseta joy/energy para 70
+- Animação de transição entre pets: fade out/in
+- Pet anterior "diz adeus" com bolha de fala
+- Novo pet "diz olá" ao aparecer
+```
+
+---
+
+## PARTE 7 — ANIMAÇÕES DE CELEBRAÇÃO
+
+### Quando `onAllTasksDone()` é chamado:
+
+```javascript
+// Animação de celebração completa (5 segundos):
+
+// 1. Pet cresce para 140% (scale)
+// 2. Spin 360° suave
+// 3. 20 partículas saem do pet em todas as direções
+//    (usar CSS confetti simples: ✨ 🌸 ⭐ 💖 pequenos)
+// 4. Pet volta ao tamanho normal com bounce
+// 5. Bolha de fala especial aparece
+// 6. Orbs ambientais ficam mais brilhantes por 5s
+// 7. Borda ao redor de todo o widget brilha suavemente
+
+// Partículas:
+const particles = ['✨', '🌸', '⭐', '💖', '🎀', '🌟'];
+// Cada partícula: posição aleatória, tamanho 12-18px
+// Animação: surgir do centro, mover em direção aleatória
+// Fade out em 1.5-2 segundos
+// Sem bibliotecas externas — CSS puro
+```
+
+### Quando `onTaskComplete()` é chamado:
+
+```javascript
+// Micro-celebração (1.5 segundos):
+// 1. Pet faz pequeno bounce (scale 1 → 1.1 → 1)
+// 2. 5 partículas menores
+// 3. Emoji flutua para cima e some (+⭐ ou +✨)
+// 4. Bolha de fala com frase aleatória de incentivo
+```
+
+---
+
+## PARTE 8 — TIPOGRAFIA E FONTE
+
+```css
+/* Fonte principal do widget de pet */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap');
+
+/* Nunito — arredondada, kawaii, mas ainda legível e premium */
+/* Pesos: 300 (texto leve), 500 (labels), 700 (nome do pet, nível) */
+
+/* Alternativa se Nunito não carregar: */
+font-family: 'Nunito', 'Rounded Mplus 1c', system-ui, sans-serif;
+```
+
+---
+
+## PARTE 9 — ESTRUTURA DE ARQUIVOS SUGERIDA
+
+```
+src/
+  pet-system/
+    core/
+      petStore.js          (Zustand — estado do pet)
+      petAPI.js            (funções exportadas para o app)
+      petPersistence.js    (localStorage)
+      petEvents.js         (fila de eventos/reações)
+    
+    pets/
+      mi.jsx               (pet roxo padrão)
+      kuro.jsx             (gatinho preto)
+      mochi.jsx            (urso creme)
+      hoshi.jsx            (estrela dourada)
+      yuki.jsx             (coelhinho azul)
+      index.js             (exporta todos os pets)
+    
+    components/
+      PetCompanion.jsx     (componente principal do widget)
+      PetSelectionModal.jsx (tela de seleção)
+      SpeechBubble.jsx     (bolinha de fala)
+      StatusPills.jsx      (pills de joy/energy)
+      ActionButtons.jsx    (alimentar, descansar, etc)
+      CelebrationFX.jsx    (partículas e efeitos)
+      AmbientOrbs.jsx      (orbs de fundo animadas)
+    
+    hooks/
+      usePetReactions.js   (hook para ligar eventos às animações)
+      usePetBehavior.js    (hook para comportamentos automáticos)
+    
+    styles/
+      pet.css              (animações globais do pet)
+      glassmorphism.css    (classes reutilizáveis de glass UI)
+```
+
+---
+
+## PARTE 10 — COMPORTAMENTOS AUTOMÁTICOS (Passive Behavior)
+
+```javascript
+// Estes comportamentos acontecem sem input do usuário:
+
+// 1. Piscar (a cada 2-5s, aleatório)
+// 2. Flutuar (contínuo, CSS)
+// 3. Respirar/expandir levemente (contínuo, CSS)
+
+// 4. Olhar para os lados (a cada 30-60s):
+//    Pupila move levemente para direita ou esquerda
+//    Dura 1.5 segundos, volta ao centro
+
+// 5. Bocejo (se energy < 30):
+//    Boca abre bem, olhos fecham, dura 2s
+//    Fala: "bocejo* 😴"
+
+// 6. Aceno (a cada 5 minutos de inatividade do usuário):
+//    Pet "acena" (corpo inclina levemente para os lados)
+//    Fala: "Ei, ainda tô aqui! 👋"
+
+// 7. Decay passivo (a cada hora real):
+//    joy -= 2 (mínimo 20)
+//    energy -= 3 (mínimo 10)
+//    Salva estado automaticamente
+
+// 8. Recuperação durante descanso:
+//    Se usuário não usa o app entre 00h-7h → energy +30 ao abrir
+//    Pet fala: "Descansamos bem! ☀️"
+```
+
+---
+
+## REQUISITOS TÉCNICOS FINAIS
+
+```
+✅ React + Zustand (manter)
+✅ CSS animations (não usar Framer Motion — manter leve)
+✅ SVG inline para os pets (não imagens externas)
+✅ localStorage para persistência
+✅ Lazy load do módulo inteiro
+✅ Funcionar em mobile (touch events no lugar de hover)
+✅ Sem dependências novas além das já existentes
+✅ Exportar petAPI limpa para integração
+✅ Modo clean: pet reduzido, discreto, não intrusivo
+✅ Dark mode: orbs mais escuras, glass mais opaco, sem mudança no pet
+```
+
+---
+
+## O QUE NÃO FAZER (Lista de Proibições)
+
+```
+❌ Não usar barras de progresso brutas com labels "80/100"
+❌ Não usar grid com bordas duras
+❌ Não criar cards quadrados separados por linha
+❌ Não usar vocabulário de RPG (HP, MP, Stats, Level Up em destaque)
+❌ Não fazer o pet ocupar mais de 30% da tela em modo normal
+❌ Não criar um app dentro do app — é um WIDGET
+❌ Não usar background sólido (sempre glass/transparente)
+❌ Não usar fonte genérica (Inter, Arial, Roboto)
+❌ Não criar botões retangulares estilo dashboard
+❌ Não deixar animações travadas/loop duro — tudo deve parecer orgânico
+❌ Não exibir números de XP em destaque (discreto, pequeno)
+❌ Não criar menu de navegação dentro do widget
+❌ Não usar sombras pesadas (box-shadow sutil apenas)
+```
+
+---
+
+## RESULTADO ESPERADO
+
+Quando terminar, o usuário deve abrir o Mi To Do List e sentir:
+
+> *"O app está vivo. Tem alguém aqui comigo."*
+
+E não:
+
+> *"Tem um painel de pet aqui."*
+
+O mascote deve parecer que **sempre esteve ali**, como parte natural do ambiente do app — não como uma feature adicionada.
+
+---
+
+*Prompt criado para o agente Replit — Mi To Do List Pet System Redesign*
+*Versão 2.0 — Direção: Kawaii Premium Companion*

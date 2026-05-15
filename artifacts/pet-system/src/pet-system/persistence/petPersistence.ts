@@ -1,40 +1,34 @@
 import type { PetState } from "../types/petTypes";
 import { debounce } from "../utils/petUtils";
 
-const STORAGE_KEY = "mi-pet-system-state";
+const KEY = "mi-pet-system-v2";
 
-type PersistedState = Omit<PetState, "idle">;
+type Saveable = Omit<PetState, "idle" | "reactionQueue" | "celebration">;
 
-export function loadState(): Partial<PersistedState> {
+export function loadState(): Partial<Saveable> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(KEY);
     if (!raw) return {};
-    return JSON.parse(raw) as Partial<PersistedState>;
+    return JSON.parse(raw) as Partial<Saveable>;
   } catch {
     return {};
   }
 }
 
-function _saveState(state: PetState): void {
+function _save(state: PetState): void {
   try {
-    const { idle: _idle, ...toSave } = state;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    const { idle: _i, reactionQueue: _r, celebration: _c, ...rest } = state;
+    localStorage.setItem(KEY, JSON.stringify({ ...rest, lastSeen: Date.now() }));
   } catch {
-    // ignore storage errors
+    // ignore
   }
 }
 
-export const saveState = debounce(_saveState as (...args: unknown[]) => void, 2000) as (state: PetState) => void;
+export const saveState = debounce(_save as (...args: unknown[]) => void, 2000) as (s: PetState) => void;
 
 export function clearState(): void {
-  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(KEY);
 }
 
-export async function saveRemote(_state: PetState): Promise<void> {
-  // placeholder for future Supabase sync
-}
-
-export async function syncRemote(): Promise<Partial<PersistedState>> {
-  // placeholder for future Supabase sync
-  return {};
-}
+export async function saveRemote(_state: PetState): Promise<void> {}
+export async function syncRemote(): Promise<Partial<Saveable>> { return {}; }

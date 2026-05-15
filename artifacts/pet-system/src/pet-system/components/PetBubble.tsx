@@ -1,40 +1,37 @@
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import type { PetMood } from "../types/petTypes";
+import { AnimatePresence, motion } from "framer-motion";
+import type { PetMood, PetReaction } from "../types/petTypes";
 
-interface PetBubbleProps {
-  mood: PetMood;
-  isKawaii: boolean;
-  level: number;
-}
-
-const MESSAGES: Record<PetMood, string[]> = {
-  happy: ["Let's go! ✨", "You're amazing~", "Keep it up!"],
-  excited: ["WOW!! 🎉", "Let's crush it!!", "So pumped!!"],
-  neutral: ["Hmm~", "Ready!", "What's next?"],
-  sad: ["I miss you... 🥺", "Please interact~", "Feeling lonely"],
-  tired: ["*yawn* 😴", "Need rest~", "Low energy..."],
-  sleeping: ["Zzz 💤", "~dreaming~", "...zzz..."],
+const IDLE_MSGS: Record<PetMood, string> = {
+  ecstatic: "Woooo!! 🎉",
+  happy:    "Bora lá! ✨",
+  neutral:  "Ei~ 👋",
+  worried:  "Olha essa tarefa... 🥺",
+  sad:      "Tô com saudade... 🥺",
+  sleepy:   "*bocejo* 😴",
 };
 
-function getMsg(mood: PetMood): string {
-  const list = MESSAGES[mood];
-  return list[Math.floor(Math.random() * list.length)];
+interface PetBubbleProps {
+  currentReaction: PetReaction | null;
+  mood: PetMood;
+  isKawaii: boolean;
 }
 
-export const PetBubble: React.FC<PetBubbleProps> = ({ mood, isKawaii }) => {
-  const [visible, setVisible] = React.useState(true);
-  const [msg, setMsg] = React.useState(() => getMsg(mood));
-  const [key, setKey] = React.useState(0);
+export const PetBubble: React.FC<PetBubbleProps> = ({ currentReaction, mood, isKawaii }) => {
+  const [showIdle, setShowIdle] = React.useState(false);
+  const [idleKey, setIdleKey] = React.useState(0);
 
+  // Show idle message when no reaction is playing
   React.useEffect(() => {
-    setMsg(getMsg(mood));
-    setVisible(true);
-    setKey((k) => k + 1);
+    if (currentReaction) { setShowIdle(false); return; }
+    const t1 = setTimeout(() => { setShowIdle(true); setIdleKey((k) => k + 1); }, 800);
+    const t2 = setTimeout(() => setShowIdle(false), 4500);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [currentReaction, mood]);
 
-    const hideTimer = setTimeout(() => setVisible(false), 4000);
-    return () => clearTimeout(hideTimer);
-  }, [mood]);
+  const message = currentReaction?.message ?? (showIdle ? IDLE_MSGS[mood] : null);
+  const key = currentReaction?.id ?? `idle-${idleKey}`;
+  const visible = !!message;
 
   if (!isKawaii) {
     return (
@@ -46,9 +43,10 @@ export const PetBubble: React.FC<PetBubbleProps> = ({ mood, isKawaii }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.3 }}
-            className="text-xs text-slate-400/70 text-center pointer-events-none"
+            className="text-xs text-center pointer-events-none"
+            style={{ color: "rgba(203,213,225,0.6)" }}
           >
-            {msg}
+            {message}
           </motion.div>
         )}
       </AnimatePresence>
@@ -56,22 +54,39 @@ export const PetBubble: React.FC<PetBubbleProps> = ({ mood, isKawaii }) => {
   }
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {visible && (
         <motion.div
           key={key}
-          initial={{ opacity: 0, scale: 0.75, y: 6 }}
+          className="bubble-appear relative pointer-events-none"
+          initial={{ opacity: 0, scale: 0.7, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: -6 }}
+          exit={{ opacity: 0, scale: 0.85, y: -6 }}
           transition={{ type: "spring", stiffness: 380, damping: 22 }}
-          className="relative pointer-events-none"
         >
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-sm border border-pink-100/60 text-center max-w-[180px]">
-            <p className="text-xs text-purple-600 font-medium leading-snug">{msg}</p>
+          <div
+            className="px-4 py-2 rounded-2xl text-xs font-semibold text-center max-w-[190px]"
+            style={{
+              background: "rgba(255,255,255,0.72)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              border: "1px solid rgba(255,255,255,0.9)",
+              boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
+              color: "#6d28d9",
+            }}
+          >
+            {message}
           </div>
           {/* Tail */}
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-            <div className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-white/80" />
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 overflow-hidden">
+            <div
+              className="w-0 h-0"
+              style={{
+                borderLeft: "7px solid transparent",
+                borderRight: "7px solid transparent",
+                borderTop: "9px solid rgba(255,255,255,0.72)",
+              }}
+            />
           </div>
         </motion.div>
       )}

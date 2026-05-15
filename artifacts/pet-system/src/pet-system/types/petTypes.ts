@@ -1,23 +1,39 @@
-export type PetMood = "happy" | "excited" | "neutral" | "sad" | "tired" | "sleeping";
-
+export type PetId = "mi" | "kuro" | "mochi" | "hoshi" | "yuki";
+export type PetMood = "ecstatic" | "happy" | "neutral" | "sad" | "sleepy" | "worried";
 export type ThemeMode = "kawaii" | "clean";
+export type ReactionType = "excited" | "happy" | "celebration" | "sad" | "worried";
+export type CelebrationType = "mini" | "mega" | null;
+
+export interface PetReaction {
+  id: string;
+  message: string;
+  type: ReactionType;
+  duration: number;
+}
 
 export interface PetState {
   enabled: boolean;
+  petId: PetId;
   mood: PetMood;
   happiness: number;
   energy: number;
-  sleep: boolean;
   level: number;
   xp: number;
   idle: boolean;
+  sleep: boolean;
   lastInteraction: number;
+  lastSeen: number;
+  streakDays: number;
+  tasksCompleted: number;
   themeMode: ThemeMode;
   minimized: boolean;
+  reactionQueue: PetReaction[];
+  celebration: CelebrationType;
 }
 
 export interface PetActions {
-  setEnabled: (enabled: boolean) => void;
+  setEnabled: (v: boolean) => void;
+  setPetId: (id: PetId) => void;
   setMood: (mood: PetMood) => void;
   addHappiness: (amount: number) => void;
   addEnergy: (amount: number) => void;
@@ -25,8 +41,11 @@ export interface PetActions {
   setIdle: (idle: boolean) => void;
   setSleep: (sleep: boolean) => void;
   setThemeMode: (mode: ThemeMode) => void;
-  setMinimized: (minimized: boolean) => void;
+  setMinimized: (v: boolean) => void;
   setLastInteraction: (time: number) => void;
+  enqueueReaction: (message: string, type: ReactionType, duration?: number) => void;
+  consumeReaction: () => void;
+  setCelebration: (type: CelebrationType) => void;
   tick: () => void;
   reset: () => void;
 }
@@ -36,5 +55,5 @@ export type PetStore = PetState & { actions: PetActions };
 export const XP_PER_LEVEL = 100;
 export const MAX_HAPPINESS = 100;
 export const MAX_ENERGY = 100;
-export const IDLE_THRESHOLD_MS = 5 * 60 * 1000;
 export const TICK_RATE_MS = 10_000;
+export const MAX_REACTION_QUEUE = 3;
